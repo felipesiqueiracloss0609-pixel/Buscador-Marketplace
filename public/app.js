@@ -1,5 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
-const state = { settings: null, items: [], scans: [], summary: {}, scan: null, browser: {}, vision: {}, filter: 'active', view: 'fila', selectedId: null, search: '' };
+const state = { settings: null, items: [], scans: [], summary: {}, scan: null, browser: {}, vision: {}, filter: 'active', view: 'fila', selectedId: null, search: '', bootstrapped: false };
+const notifiedDealIds = new Set();
 
 async function api(path, options = {}) {
   const response = await fetch(path, { ...options, headers: { 'content-type': 'application/json', ...(options.headers ?? {}) } });
@@ -133,7 +134,24 @@ async function loadState() {
   const result = await api('/api/state');
   Object.assign(state, result);
   const itemResult = await api(`/api/items?status=${encodeURIComponent(state.filter)}`);
+  const previousDeals = new Set(state.items.filter((item) => item.potentialDeal).map((item) => item.id));
   state.items = itemResult.items;
+  if (!state.bootstrapped) {
+    state.items.filter((item) => item.potentialDeal).forEach((item) => notifiedDealIds.add(item.id));
+    state.bootstrapped = true;
+  } else {
+    for (const item of state.items.filter((candidate) => candidate.potentialDeal && !previousDeals.has(candidate.id) && !notifiedDealIds.has(candidate.id))) {
+      notifiedDealIds.add(item.id);
+      toast(`Nova oportunidade potencial: ${item.title}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const notification = new Notification('O radar encontrou um preço abaixo do teto', {
+          body: `${item.title} · anúncio ${money(item.price_cents)} · referência ${money(item.reference_ask_cents)}`,
+          tag: `deal-${item.id}`,
+        });
+        notification.onclick = () => { window.open(item.url, '_blank', 'noopener,noreferrer'); notification.close(); };
+      }
+    }
+  }
   renderMetrics();
   renderSystem();
   renderQueue();
@@ -196,6 +214,9 @@ $('#connect-browser').addEventListener('click', async () => {
 });
 
 $('#scan-button').addEventListener('click', async () => {
+  if ('Notification' in window && Notification.permission === 'default') {
+    try { await Notification.requestPermission(); } catch { /* O painel continua funcional sem permissão. */ }
+  }
   try {
     await api('/api/scan/start', { method: 'POST', body: '{}' });
     toast('Varredura iniciada.');
