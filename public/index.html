@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Buscador Marketplace</title>
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#fila" aria-label="Buscador Marketplace, início">
+          <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24.5 12.5 8l4.3 10.2 3.4-7.8L27 24.5"/><path d="M5 26h22"/></svg></span>
+          <span><strong>radar</strong><small>MARKETPLACE</small></span>
+        </a>
+        <div class="side-label">OPERAÇÃO</div>
+        <nav class="side-nav" aria-label="Navegação principal">
+          <button class="nav-item selected" data-view="fila"><span class="nav-icon">◈</span> Oportunidades <span id="nav-count" class="nav-count">0</span></button>
+          <button class="nav-item" data-view="historico"><span class="nav-icon">◷</span> Histórico</button>
+          <button class="nav-item" data-view="resultados"><span class="nav-icon">↗</span> Resultados</button>
+        </nav>
+        <div class="side-label tools-label">SISTEMA</div>
+        <nav class="side-nav">
+          <button id="open-settings" class="nav-item"><span class="nav-icon">⚙</span> Configurações</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="agent-card">
+            <div class="agent-title"><span class="agent-dot" id="agent-dot"></span><span>Agente local</span><span class="agent-state" id="agent-state">parado</span></div>
+            <div class="agent-line"><span id="browser-indicator" class="mini-indicator"></span><span id="browser-label">Navegador desconectado</span></div>
+            <div class="agent-line"><span id="vision-indicator" class="mini-indicator"></span><span id="vision-label">IA local não configurada</span></div>
+            <button id="connect-browser" class="subtle-button">Abrir sessão do Facebook <span>↗</span></button>
+          </div>
+          <div class="user-block"><div class="user-avatar">BM</div><div><strong>Minha operação</strong><small>Dados neste computador</small></div><span class="local-lock">⌑</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Radar</span><span class="crumb-sep">/</span><strong id="page-title">Oportunidades</strong></div>
+          <div class="top-actions"><div class="last-scan"><span class="pulse-ring"></span><span id="last-scan-label">Ainda sem varredura</span></div><button id="scan-button" class="primary-button"><span class="scan-icon">⌕</span> Iniciar varredura</button></div>
+        </header>
+
+        <section class="page-wrap">
+          <div class="welcome-row">
+            <div><div class="eyebrow">PAINEL DE OPERAÇÃO</div><h1 id="headline">Encontre o próximo bom negócio.</h1><p id="subheadline">Anúncios observados, preços acompanhados e oportunidades em um só lugar.</p></div>
+            <button id="configure-search" class="outline-button"><span>☷</span> Configurar buscas</button>
+          </div>
+
+          <section class="metrics-grid" aria-label="Resumo da operação">
+            <article class="metric-card"><div class="metric-top"><span>Na fila</span><span class="metric-symbol purple">◈</span></div><strong id="metric-opportunities">0</strong><small>anúncios para avaliar</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Em andamento</span><span class="metric-symbol amber">↻</span></div><strong id="metric-progress">0</strong><small>comprados ou em reparo</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Vendidos</span><span class="metric-symbol green">✓</span></div><strong id="metric-sold">0</strong><small>resultado registrado</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Margem realizada</span><span class="metric-symbol blue">↗</span></div><strong id="metric-margin">R$ 0</strong><small>vendas menos custo de compra</small></article>
+          </section>
+
+          <section id="scan-progress" class="scan-progress hidden" aria-live="polite">
+            <div class="progress-spinner"></div><div class="progress-copy"><strong id="progress-title">Varredura em andamento</strong><span id="progress-message">Preparando navegador…</span></div><div class="progress-count"><strong id="progress-count">0</strong><span>telas lidas</span></div><button id="stop-scan" class="text-button danger-text">Parar</button>
+          </section>
+
+          <div class="workbench-heading"><div class="tabs" role="tablist" aria-label="Filtro de anúncios"><button class="tab active" data-filter="active">Fila ativa <span id="active-count">0</span></button><button class="tab" data-filter="watching">Observando</button><button class="tab" data-filter="bought">Comprados</button><button class="tab" data-filter="sold">Vendidos</button></div><div class="workbench-tools"><label class="search-box"><span>⌕</span><input id="filter-search" type="search" placeholder="Buscar na fila"></label><button id="refresh-button" class="icon-button" aria-label="Atualizar fila" title="Atualizar">↻</button></div></div>
+
+          <section class="workbench" aria-label="Mesa de oportunidades">
+            <div class="queue-panel">
+              <div class="queue-header"><div><h2 id="queue-title">Anúncios para avaliar</h2><p id="queue-subtitle">Ordenados pelos mais recentes</p></div><button class="sort-button" id="sort-button">Mais recentes⌄</button></div>
+              <div id="queue-list" class="queue-list"></div>
+            </div>
+            <aside id="detail-panel" class="detail-panel"><div class="detail-empty"><div class="empty-illustration"><span>⌕</span><i></i></div><h3>Escolha um anúncio</h3><p>Selecione um item da fila para ver preço observado, histórico e próximos passos.</p></div></aside>
+          </section>
+
+          <section class="lower-grid">
+            <article class="lower-card scan-card"><div class="lower-card-head"><div><span class="section-kicker">COLETA</span><h2>Últimas varreduras</h2></div><span class="tiny-icon">◷</span></div><div id="scan-history" class="scan-history"><div class="empty-inline">Nenhuma varredura registrada.</div></div></article>
+            <article class="lower-card insight-card"><div class="lower-card-head"><div><span class="section-kicker">LEITURA DO RADAR</span><h2>Como o agente decide</h2></div><span class="tiny-icon violet">✳</span></div><p>O modelo de visão lê os anúncios e identifica título, preço, condição e localização. O painel registra o preço pedido; valor de revenda e margem só aparecem quando houver comparáveis confiáveis ou uma venda registrada.</p><div class="insight-foot"><span class="info-dot">i</span> Nenhuma compra ou mensagem é feita automaticamente.</div></article>
+          </section>
+          <footer class="footer-line"><span>RADAR LOCAL <b>•</b> seus dados ficam neste computador</span><span id="data-location">Banco local pronto</span></footer>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="settings-dialog" class="settings-dialog">
+      <form id="settings-form" method="dialog">
+        <div class="dialog-head"><div><div class="eyebrow">CONTROLE DO RADAR</div><h2>Configurações</h2></div><button class="icon-button close-dialog" value="cancel" aria-label="Fechar">×</button></div>
+        <label class="field-label" for="search-terms">Termos de busca <span>um por linha</span></label><textarea id="search-terms" rows="4" placeholder="Ex.: bicicleta aro 29&#10;furadeira a bateria"></textarea>
+        <div class="form-grid"><label class="field-label">Raio em km<input id="radius-km" type="number" min="1" max="500"></label><label class="field-label">Margem mínima alvo (R$)<input id="min-profit" type="number" min="0" step="50"></label></div>
+        <label class="field-label" for="adjacent-cities">Cidades adjacentes <span>uma por linha</span></label><textarea id="adjacent-cities" rows="2" placeholder="Opcional"></textarea>
+        <div class="settings-divider"></div><div class="subsection-title">Análise visual local</div>
+        <div class="form-grid"><label class="field-label">Endereço Ollama<input id="ollama-url" type="url" placeholder="http://127.0.0.1:11434"></label><label class="field-label">Modelo de visão<input id="vision-model" type="text" placeholder="nome exato do modelo Ollama"></label></div>
+        <div class="form-grid"><label class="field-label">Telas por busca<input id="scroll-count" type="number" min="1" max="20"></label><label class="field-label check-field"><input id="save-screenshots" type="checkbox"> Salvar captura dos anúncios identificados</label></div>
+        <div class="subsection-title schedule-heading">Horários locais de varredura</div>
+        <div class="form-grid"><label class="field-label">Primeira varredura<input id="scan-time-1" type="time"></label><label class="field-label">Segunda varredura<input id="scan-time-2" type="time"></label></div>
+        <p class="dialog-note">O primeiro login é feito manualmente na janela do Facebook. A senha não é lida pelo programa; a sessão fica no perfil local dedicado.</p>
+        <div class="dialog-actions"><button type="button" id="cancel-settings" class="outline-button">Cancelar</button><button type="submit" class="primary-button">Salvar configurações</button></div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
+
