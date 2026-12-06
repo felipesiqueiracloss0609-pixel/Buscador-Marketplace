@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSettings, writeSettings, paths, ensureDataDirectories } from './config.mjs';
-import { getListing, getSummary, listListings, listScans, updateListingStatus } from './db.mjs';
+import { exportLocalBackup, getListing, getSummary, listListings, listScans, updateListingStatus } from './db.mjs';
 import { getBrowserStatus, openFacebookSession } from './browser.mjs';
 import { checkVisionService } from './vision.mjs';
 import { currentScanState, startScan, stopScan } from './scanner.mjs';
@@ -73,6 +73,22 @@ function mimeType(filePath) {
   return ({ '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png' })[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream';
 }
 
+function csvCell(value) {
+  let text = value === null || value === undefined ? '' : String(value);
+  if (/^[\s]*[=+@-]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function sendDownload(response, name, type, content) {
+  response.writeHead(200, {
+    'content-type': type,
+    'content-disposition': `attachment; filename="${name}"`,
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  });
+  response.end(content);
+}
+
 async function serveStatic(pathname, response) {
   const requested = pathname === '/' ? '/index.html' : decodeURIComponent(pathname);
   const target = path.resolve(publicRoot, `.${requested}`);
@@ -107,6 +123,32 @@ async function handleApi(request, response, url) {
   }
   if (method === 'GET' && route === '/api/items') {
     sendJson(response, 200, { items: listListings({ status: url.searchParams.get('status') ?? 'active' }) });
+    return;
+  }
+  if (method === 'GET' && route === '/api/backup') {
+    const stamp = new Date().toISOString().slice(0, 10);
+    sendDownload(response, `BuscadorMarketplace-backup-${stamp}.json`, 'application/json; charset=utf-8', JSON.stringify(exportLocalBackup(), null, 2));
+    return;
+  }
+  if (method === 'GET' && route === '/api/export.csv') {
+    const items = listListings({ status: 'all', limit: 10000 });
+    const headers = ['Título', 'Preço anunciado', 'Mediana de anúncios comparáveis', 'Comparáveis', 'Teto de compra sugerido', 'Oportunidade potencial', 'Categoria', 'Condição', 'Localização', 'Status', 'URL', 'Primeira observação', 'Última observação'];
+    const lines = [headers, ...items.map((item) => [
+      item.title,
+      item.price_cents === null ? '' : (item.price_cents / 100).toFixed(2),
+      item.reference_ask_cents === null ? '' : (item.reference_ask_cents / 100).toFixed(2),
+      item.comparable_count,
+      item.maxOfferCents === null ? '' : (item.maxOfferCents / 100).toFixed(2),
+      item.potentialDeal ? 'Sim' : 'Não',
+      item.category,
+      item.condition_label,
+      item.location,
+      item.status,
+      item.url,
+      item.first_seen_at,
+      item.last_seen_at,
+    ])].map((row) => row.map(csvCell).join(';')).join('\r\n');
+    sendDownload(response, 'BuscadorMarketplace-anuncios.csv', 'text/csv; charset=utf-8', `\uFEFF${lines}`);
     return;
   }
   if (method === 'GET' && route.startsWith('/api/captures/')) {

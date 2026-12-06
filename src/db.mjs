@@ -226,3 +226,16 @@ export function getListing(id) {
   return listListings({ status: 'all', limit: 1000 }).find((item) => item.id === id) ?? null;
 }
 
+export function exportLocalBackup() {
+  const tableNames = ['scan_runs', 'listings', 'observations', 'outcomes', 'alerts'];
+  const tables = Object.fromEntries(tableNames.map((name) => [name, db.prepare(`SELECT * FROM ${name}`).all()]));
+  tables.listings = tables.listings.map(({ screenshot_path, ...listing }) => listing);
+  return {
+    format: 'buscador-marketplace-backup',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    settings: readSettings(),
+    tables,
+  };
+}
+

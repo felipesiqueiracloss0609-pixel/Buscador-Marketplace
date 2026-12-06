@@ -12,6 +12,7 @@ Aplicativo local para observar anúncios do Facebook Marketplace, manter histór
 - Configurações de consultas, raio, margem mínima, modelo de visão e quantidade de telas por busca.
 - Notificação do Windows quando um anúncio passa a ficar abaixo do teto calculado.
 - Logs locais em JSONL com início, conclusão e falha de varreduras.
+- Exportação manual do histórico em JSON e da fila em CSV, sem cookies ou perfil do Facebook.
 
 ## Requisitos no PC que vai hospedar o programa
 
