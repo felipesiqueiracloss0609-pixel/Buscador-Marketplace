@@ -21,7 +21,7 @@ async function launchPersistent({ headless = false } = {}) {
 
 export async function openFacebookSession() {
   const browser = await launchPersistent({ headless: false });
-  browserPage ??= browser.pages()[0] ?? await browser.newPage();
+  if (!browserPage || browserPage.isClosed()) browserPage = browser.pages()[0] ?? await browser.newPage();
   if (!browserPage.url().startsWith('https://www.facebook.com/')) {
     await browserPage.goto('https://www.facebook.com/marketplace/', { waitUntil: 'domcontentloaded' });
   }
@@ -29,7 +29,7 @@ export async function openFacebookSession() {
 }
 
 export async function getBrowserStatus() {
-  if (!context || !browserPage) return { open: false, loggedIn: false };
+  if (!context || !browserPage || browserPage.isClosed()) return { open: false, loggedIn: false };
   const url = browserPage.url();
   const loggedIn = url.includes('/marketplace') && !url.includes('/login');
   return { open: true, loggedIn, url };
@@ -37,7 +37,7 @@ export async function getBrowserStatus() {
 
 export async function withMarketplacePage(task) {
   const browser = await launchPersistent({ headless: process.env.MARKETPLACE_HEADLESS !== '0' });
-  browserPage ??= browser.pages()[0] ?? await browser.newPage();
+  if (!browserPage || browserPage.isClosed()) browserPage = browser.pages()[0] ?? await browser.newPage();
   return task(browserPage);
 }
 

@@ -20,8 +20,8 @@ Aplicativo local para observar anúncios do Facebook Marketplace, manter histór
 
 ## Instalação inicial
 
-1. Instale o Node.js e o Ollama.
-2. Abra esta pasta no PowerShell.
+1. Instale o Git, Node.js e Ollama.
+2. No PowerShell, execute `git clone https://github.com/felipesiqueiracloss0609-pixel/Buscador-Marketplace.git` e depois `cd Buscador-Marketplace`.
 3. Execute `npm install`.
 4. Execute `npx playwright install chromium`.
 5. Inicie o Ollama e baixe um modelo de visão nele.
