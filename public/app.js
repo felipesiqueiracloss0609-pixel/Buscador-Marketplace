@@ -143,13 +143,6 @@ async function loadState() {
     for (const item of state.items.filter((candidate) => candidate.potentialDeal && !previousDeals.has(candidate.id) && !notifiedDealIds.has(candidate.id))) {
       notifiedDealIds.add(item.id);
       toast(`Nova oportunidade potencial: ${item.title}`);
-      if ('Notification' in window && Notification.permission === 'granted') {
-        const notification = new Notification('O radar encontrou um preço abaixo do teto', {
-          body: `${item.title} · anúncio ${money(item.price_cents)} · referência ${money(item.reference_ask_cents)}`,
-          tag: `deal-${item.id}`,
-        });
-        notification.onclick = () => { window.open(item.url, '_blank', 'noopener,noreferrer'); notification.close(); };
-      }
     }
   }
   renderMetrics();
@@ -214,9 +207,6 @@ $('#connect-browser').addEventListener('click', async () => {
 });
 
 $('#scan-button').addEventListener('click', async () => {
-  if ('Notification' in window && Notification.permission === 'default') {
-    try { await Notification.requestPermission(); } catch { /* O painel continua funcional sem permissão. */ }
-  }
   try {
     await api('/api/scan/start', { method: 'POST', body: '{}' });
     toast('Varredura iniciada.');

@@ -10,7 +10,8 @@ Aplicativo local para observar anúncios do Facebook Marketplace, manter histór
 - Integração preparada para análise local de imagens usando Ollama. O modelo não compra, não envia mensagens e não fecha negócio.
 - Histórico local em SQLite, fora do repositório. O preço de revenda não é inventado: fica sem estimativa até haver comparáveis ou dados de vendas registrados.
 - Configurações de consultas, raio, margem mínima, modelo de visão e quantidade de telas por busca.
-- Notificação do navegador quando o painel está aberto e um anúncio passa a ficar abaixo do teto calculado.
+- Notificação do Windows quando um anúncio passa a ficar abaixo do teto calculado.
+- Logs locais em JSONL com início, conclusão e falha de varreduras.
 
 ## Requisitos no PC que vai hospedar o programa
 
@@ -40,7 +41,7 @@ Para iniciar o agente automaticamente ao entrar no Windows, execute `scripts\ins
 - O Marketplace muda com frequência. A leitura visual e os seletores podem exigir ajustes quando a página mudar.
 - “Preço observado” significa preço anunciado. Só dados de venda marcados manualmente serão usados como histórico de preço realizado.
 - A coleta automática usa os horários locais configurados e só funciona enquanto o agente está rodando no Windows.
-- Notificações de oportunidade dependem de o painel estar aberto no navegador e da permissão de notificação concedida.
+- A notificação nativa depende de a tarefa estar rodando na sessão Windows do usuário conectado.
 
 ## Estrutura
 

@@ -2,9 +2,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { paths } from './config.mjs';
-import { createScan, finishScan, refreshMarketReference, upsertListing } from './db.mjs';
+import { claimPotentialDealAlert, createScan, finishScan, refreshMarketReference, upsertListing } from './db.mjs';
 import { captureViewport, collectVisibleCards, marketplaceSearchUrl, withMarketplacePage } from './browser.mjs';
 import { extractListingsFromScreenshot } from './vision.mjs';
+import { notifyDesktop } from './notifier.mjs';
+import { writeLog } from './logger.mjs';
 
 let activeRun = null;
 
@@ -40,6 +42,7 @@ export async function startScan(settings, onProgress = () => {}) {
   const publicState = { id, status: 'running', startedAt, currentTerm: null, screens: 0, listingsFound: 0, message: 'Preparando navegador…' };
   activeRun = { id, publicState, cancelRequested: false };
   createScan(id, startedAt, terms.length);
+  writeLog('info', 'Varredura iniciada.', { scanId: id, searches: terms.length });
   onProgress(publicState);
 
   try {
@@ -103,6 +106,10 @@ export async function startScan(settings, onProgress = () => {}) {
               screenshotPath: savedScreenshot,
             }, id);
             refreshMarketReference(savedId);
+            if (claimPotentialDealAlert(savedId, settings.minProfitCents, settings.maxPurchaseCents)) {
+              const priceLabel = priceCents === null ? 'preço não identificado' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(priceCents / 100);
+              notifyDesktop('Possível oportunidade no Marketplace', `${title} · anunciado por ${priceLabel}`);
+            }
             listingsFound += 1;
           }
           await fs.rm(shotPath, { force: true });
@@ -120,6 +127,7 @@ export async function startScan(settings, onProgress = () => {}) {
     const status = cancelled ? 'cancelled' : 'completed';
     const message = cancelled ? 'Varredura interrompida pelo usuário.' : 'Varredura concluída.';
     finishScan(id, { status, finishedAt: new Date().toISOString(), screens, listingsFound, message });
+    writeLog('info', message, { scanId: id, status, screens, listingsFound });
     publicState.status = status;
     publicState.message = message;
     onProgress(publicState);
@@ -127,6 +135,7 @@ export async function startScan(settings, onProgress = () => {}) {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Falha desconhecida na varredura.';
     finishScan(id, { status: 'failed', finishedAt: new Date().toISOString(), screens: publicState.screens, listingsFound: publicState.listingsFound, message });
+    writeLog('error', 'Varredura falhou.', { scanId: id, message, screens: publicState.screens, listingsFound: publicState.listingsFound });
     publicState.status = 'failed';
     publicState.message = message;
     onProgress(publicState);

@@ -66,6 +66,13 @@ db.exec(`
     created_at TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS alerts (
+    listing_id TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+    alert_type TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (listing_id, alert_type)
+  );
+
   CREATE INDEX IF NOT EXISTS observations_listing_time_idx
     ON observations(listing_id, observed_at DESC);
   CREATE INDEX IF NOT EXISTS listings_status_updated_idx
@@ -100,10 +107,12 @@ export function listListings({ status = 'active', limit = 100 } = {}) {
     FROM listings l ${statusClause}
     ORDER BY l.updated_at DESC LIMIT ?
   `).all(...params);
-  const minProfitCents = readSettings().minProfitCents;
+  const settings = readSettings();
+  const minProfitCents = settings.minProfitCents;
   return rows.map((row) => {
     const item = mapListing(row);
     item.maxOfferCents = item.reference_ask_cents === null ? null : Math.max(0, item.reference_ask_cents - minProfitCents);
+    if (item.maxOfferCents !== null && settings.maxPurchaseCents !== null) item.maxOfferCents = Math.min(item.maxOfferCents, settings.maxPurchaseCents);
     item.potentialProfitCents = item.reference_ask_cents === null || item.price_cents === null
       ? null : item.reference_ask_cents - item.price_cents;
     item.potentialDeal = item.maxOfferCents !== null && item.price_cents !== null && item.price_cents <= item.maxOfferCents;
@@ -187,6 +196,18 @@ export function refreshMarketReference(id) {
     const median = peers.length % 2 ? peers[middle] : Math.round((peers[middle - 1] + peers[middle]) / 2);
     update.run(median, peers.length, target.id);
   }
+}
+
+export function claimPotentialDealAlert(id, minProfitCents, maxPurchaseCents = null) {
+  const item = db.prepare('SELECT reference_ask_cents, price_cents FROM listings WHERE id=?').get(id);
+  if (item?.reference_ask_cents === null || item?.reference_ask_cents === undefined || item.price_cents === null) return false;
+  const maxOffer = Math.max(0, item.reference_ask_cents - minProfitCents);
+  const configuredMaximum = maxPurchaseCents === null ? maxOffer : Math.min(maxOffer, maxPurchaseCents);
+  if (item.price_cents > configuredMaximum) return false;
+  const result = db.prepare(`INSERT OR IGNORE INTO alerts (listing_id, alert_type, created_at)
+    VALUES (?, 'potential_deal', ?)`)
+    .run(id, new Date().toISOString());
+  return result.changes > 0;
 }
 
 const statusValues = new Set(['new', 'watching', 'offer_made', 'bought', 'repairing', 'sold', 'discarded']);
