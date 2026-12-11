@@ -2,6 +2,8 @@
 
 Este arquivo resume o estado técnico do projeto para continuar o trabalho em outro computador sem depender do histórico do chat.
 
+Para o resumo mais amplo da conversa e um prompt pronto para copiar em um chat novo, consulte [`CONTEXTO_E_PROMPT.md`](CONTEXTO_E_PROMPT.md).
+
 ## Fonte de verdade
 
 - Repositório: https://github.com/felipesiqueiracloss0609-pixel/Buscador-Marketplace
@@ -46,4 +48,3 @@ Este arquivo resume o estado técnico do projeto para continuar o trabalho em ou
 7. Ajustar o Agendador do Windows e confirmar notificações e logs.
 
 Não adicionar cookies, perfil do navegador, senha ou banco local ao GitHub.
-
